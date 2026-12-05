@@ -626,10 +626,6 @@
               <button type="button" class="story-dot is-active" data-slide="0" aria-label="Foto 1" aria-pressed="true"></button>
               <button type="button" class="story-dot" data-slide="1" aria-label="Foto 2" aria-pressed="false"></button>
               <button type="button" class="story-dot" data-slide="2" aria-label="Foto 3" aria-pressed="false"></button>
-              <button type="button" class="story-dot" data-slide="3" aria-label="Foto 4" aria-pressed="false"></button>
-              <button type="button" class="story-dot" data-slide="4" aria-label="Foto 5" aria-pressed="false"></button>
-              <button type="button" class="story-dot" data-slide="5" aria-label="Foto 6" aria-pressed="false"></button>
-              <button type="button" class="story-dot" data-slide="6" aria-label="Foto 7" aria-pressed="false"></button>
             </div>
           </div>
         </div>
@@ -868,66 +864,28 @@
     (function () {
       var image = document.getElementById('hero-carousel-image');
       var dots = Array.prototype.slice.call(document.querySelectorAll('.story-dot'));
-      if (!image || dots.length !== 7) return;
-
-      // Mantém as três fotos originais do sprite e intercala as quatro novas fotos.
-      // Quando os arquivos novos estiverem em /assets, entram automaticamente no carrossel.
-      var slides = [
-        { type: 'sprite', position: '0%' },
-        { src: '/assets/carousel-atendimento-hospital.webp', fallback: '0%' },
-        { type: 'sprite', position: '50%' },
-        { src: '/assets/carousel-atendimento-familiar.webp', fallback: '50%' },
-        { type: 'sprite', position: '100%' },
-        { src: '/assets/carousel-consultorio.webp', fallback: '0%' },
-        { src: '/assets/carousel-profissional.webp', fallback: '50%' }
-      ];
-
+      if (!image || dots.length !== 3) return;
       var current = 0, timer = null;
       var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-      function showFallback(position) {
-        image.style.backgroundImage = 'url("/assets/hero-carousel-sprite.webp")';
-        image.style.backgroundSize = '100% 300%';
-        image.style.backgroundPosition = 'center ' + position;
-      }
-
-      function applySlide(slide) {
-        if (slide.type === 'sprite') {
-          showFallback(slide.position);
-          return;
-        }
-        var probe = new Image();
-        probe.onload = function () {
-          image.style.backgroundImage = 'url("' + slide.src + '")';
-          image.style.backgroundSize = 'cover';
-          image.style.backgroundPosition = 'center';
-        };
-        // Até os novos arquivos serem enviados para /assets, mantém uma foto atual no lugar.
-        probe.onerror = function () { showFallback(slide.fallback); };
-        probe.src = slide.src;
-      }
-
       function showSlide(index) {
-        current = (index + slides.length) % slides.length;
-        applySlide(slides[current]);
+        current = (index + 3) % 3;
+        image.style.backgroundPosition = 'center ' + [100, 0, 50][current] + '%';
         dots.forEach(function (dot, i) {
           dot.classList.toggle('is-active', i === current);
           dot.setAttribute('aria-pressed', i === current ? 'true' : 'false');
         });
       }
-
       function restartTimer() {
         if (timer) window.clearInterval(timer);
         if (!reducedMotion) timer = window.setInterval(function () { showSlide(current + 1); }, 5000);
       }
-
       dots.forEach(function (dot) {
         dot.addEventListener('click', function () {
           showSlide(Number(dot.getAttribute('data-slide')));
           restartTimer();
         });
       });
-
+      image.style.backgroundImage = 'url("/assets/hero-carousel-sprite.webp")';
       showSlide(0);
       restartTimer();
     }());
